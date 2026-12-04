@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마라말아</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #f9f2dd;
+        color: #35291e;
+        font: 17px/1.55 "Atkinson Hyperlegible Next", "Malgun Gothic", sans-serif;
+        word-break: keep-all
+    }
+
+    header {
+        height: 76px;
+        border-bottom: 2px solid #49362b;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6vw;
+        background: #fff9e9
+    }
+
+    header b {
+        font-size: 22px
+    }
+
+    header b span {
+        color: #ac311d
+    }
+
+    header small {
+        font: bold 14px monospace;
+        letter-spacing: .1em
+    }
+
+    main {
+        max-width: 1180px;
+        margin: 5vh auto;
+        padding: 0 4vw
+    }
+
+    .booth {
+        border: 3px solid #483425;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fff7df;
+        box-shadow: 5px 7px #59412c
+    }
+
+    .awning {
+        height: 43px;
+        background: repeating-linear-gradient(90deg, #ad3322 0 42px, #ffe6b6 42px 84px);
+        border-bottom: 4px solid #623327;
+        box-shadow: inset 0 -8px #71312525
+    }
+
+    .room {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        min-height: 445px
+    }
+
+    .scene {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(to bottom, #f4d9a7 0 61%, #69432f 61% 62%, #d29a5d 62%);
+        border-right: 2px solid #654b36
+    }
+
+    .scene:before {
+        content: "";
+        position: absolute;
+        inset: 0 0 39%;
+        background: repeating-linear-gradient(90deg, transparent 0 55px, #bd956255 56px 58px), repeating-linear-gradient(0deg, transparent 0 35px, #bd956255 36px 38px);
+        z-index: -1
+    }
+
+    .scene:after {
+        content: "";
+        position: absolute;
+        inset: 68% 0 0;
+        background: repeating-linear-gradient(0deg, transparent 0 37px, #96603588 38px 40px);
+        z-index: -1
+    }
+
+    .sign {
+        position: absolute;
+        top: 7%;
+        left: 7%;
+        font: bold 16px monospace;
+        letter-spacing: .15em;
+        color: #94311c;
+        background: #ffefbd;
+        border: 3px double #993b25;
+        padding: 3px 9px;
+        transform: rotate(-4deg)
+    }
+
+    #art {
+        width: 100%;
+        image-rendering: pixelated;
+        align-self: end;
+        margin-bottom: 4%
+    }
+
+    .panel {
+        align-self: center;
+        padding: clamp(20px, 4vw, 54px)
+    }
+
+    h1 {
+        font-size: clamp(38px, 5vw, 70px);
+        line-height: 1.12;
+        letter-spacing: -.075em;
+        margin: 0 0 20px
+    }
+
+    h1 em {
+        font-style: normal;
+        color: #ad321d
+    }
+
+    h2 {
+        font-size: 32px;
+        line-height: 1.25;
+        margin: 0 0 15px
+    }
+
+    p {
+        margin: 10px 0 24px
+    }
+
+    button,
+    input {
+        font: inherit
+    }
+
+    button {
+        cursor: pointer
+    }
+
+    .action {
+        background: #ac3322;
+        color: white;
+        border: 2px solid #4a241d;
+        border-radius: 9px;
+        box-shadow: 0 4px #53281d;
+        padding: 12px 24px;
+        font-weight: 800
+    }
+
+    .action:active {
+        transform: translateY(2px)
+    }
+
+    button:disabled {
+        opacity: .45;
+        cursor: default
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #805945;
+        border-radius: 8px;
+        margin: 6px 0 16px
+    }
+
+    .strip {
+        padding: 10px 4%;
+        background: #3e503c;
+        color: #fff4cd;
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px
+    }
+
+    /* 재료 담기: 재료 바 + 그릇 */
+    .room:has(.scene.pick) {
+        grid-template-columns: 1.7fr 1fr
+    }
+
+    .scene.pick {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 20px 4% 0
+    }
+
+    .scene.pick,
+    .scene.pick * {
+        cursor: var(--tong)
+    }
+
+    .scene.pick:active,
+    .scene.pick :active {
+        cursor: var(--tong-shut)
+    }
+
+    .scene.pick .sign,
+    .scene.weigh .sign {
+        display: none
+    }
+
+    .scene.pick #art {
+        width: min(78%, 420px);
+        align-self: center;
+        margin: 0 0 3%
+    }
+
+    .bar {
+        order: -1;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 5px;
+        padding: 8px;
+        background: #dfe2df;
+        border: 3px solid #7d8781;
+        border-radius: 6px;
+        box-shadow: 0 5px #5c4a3a
+    }
+
+    .bar button {
+        position: relative;
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+        line-height: 0
+    }
+
+    .bar canvas {
+        width: 100%;
+        image-rendering: pixelated;
+        transition: transform .1s
+    }
+
+    .bar button:hover canvas,
+    .bar button:focus-visible canvas {
+        transform: translateY(-3px)
+    }
+
+    .bar button:active canvas {
+        transform: translateY(1px)
+    }
+
+    .bar button:focus-visible {
+        outline: 3px solid #ac3322;
+        outline-offset: 2px
+    }
+
+    .bar .n {
+        position: absolute;
+        right: -4px;
+        top: -6px;
+        min-width: 20px;
+        padding: 0 4px;
+        line-height: 18px;
+        font: bold 12px/18px monospace;
+        text-align: center;
+        background: #ac3322;
+        color: #fff;
+        border: 2px solid #4a241d;
+        border-radius: 10px
+    }
+
+    .bar .n:empty {
+        display: none
+    }
+
+    .tip {
+        position: absolute;
+        z-index: 5;
+        transform: translate(-50%, calc(-100% - 16px));
+        white-space: nowrap;
+        pointer-events: none;
+        background: #35291e;
+        color: #fff4cd;
+        border: 2px solid #fff4cd;
+        outline: 2px solid #35291e;
+        padding: 3px 9px;
+        font-size: 14px
+    }
+
+    .tip b {
+        color: #ffd36b
+    }
+
+    .fly {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 4;
+        width: 40px;
+        margin: -17px 0 0 -20px;
+        image-rendering: pixelated;
+        pointer-events: none
+    }
+
+    h3 {
+        font-size: 16px;
+        margin: 18px 0 0
+    }
+
+    .basket {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 190px;
+        overflow: auto
+    }
+
+    .basket li {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ab9475;
+        border-radius: 6px;
+        background: #fffdf2;
+        padding: 2px 2px 2px 9px;
+        font-size: 15px
+    }
+
+    .basket li.empty {
+        border-style: dashed;
+        color: #8a7458;
+        padding: 4px 10px
+    }
+
+    .basket button {
+        border: 0;
+        background: none;
+        color: #ac3322;
+        font-size: 18px;
+        line-height: 1;
+        padding: 4px 8px
+    }
+
+    .spark {
+        position: absolute;
+        color: #fffbd4;
+        text-shadow: 1px 2px #bf7c24;
+        font-size: 38px;
+        animation: shine 1s infinite alternate
+    }
+
+    .spark.a {
+        left: 17%;
+        top: 36%
+    }
+
+    .spark.b {
+        right: 16%;
+        top: 53%;
+        animation-delay: .5s
+    }
+
+    .exit {
+        position: absolute;
+        left: 55%;
+        bottom: 20%;
+        font-size: 62px;
+        animation: run 1.4s forwards
+    }
+
+    .door {
+        position: absolute;
+        left: 12%;
+        bottom: 21%;
+        font-size: 90px
+    }
+
+    #props {
+        display: contents
+    }
+
+    .scene.weigh #art {
+        display: none
+    }
+
+    .scaler {
+        width: min(80%, 340px);
+        image-rendering: pixelated;
+        align-self: end;
+        margin-bottom: 3%
+    }
+
+    footer {
+        text-align: center;
+        margin: 24px;
+        color: #745e44;
+        font-size: 14px
+    }
+
+    @keyframes serve {
+        from {
+            transform: translateX(-105%)
+        }
+    }
+
+    @keyframes shine {
+        to {
+            opacity: .2;
+            transform: scale(.65)
+        }
+    }
+
+    @keyframes run {
+        to {
+            left: 10%;
+            opacity: 0
+        }
+    }
+
+    @media(max-width:720px) {
+        main {
+            margin: 22px auto
+        }
+
+        .room {
+            grid-template-columns: 1fr
+        }
+
+        .scene {
+            height: 245px;
+            border-right: 0;
+            border-bottom: 2px solid #654b36
+        }
+
+        .scene #art {
+            width: min(100%, 370px);
+            margin: 0
+        }
+
+        .room:has(.scene.pick) {
+            grid-template-columns: 1fr
+        }
+
+        .scene.weigh {
+            height: auto;
+            padding-top: 14px
+        }
+
+        .scaler {
+            width: min(70%, 260px);
+            margin: 0
+        }
+
+        .scene.pick {
+            height: auto;
+            padding: 14px 12px 0
+        }
+
+        .bar {
+            gap: 3px;
+            padding: 5px
+        }
+
+        .panel {
+            padding: 24px
+        }
+
+        .awning {
+            height: 27px
+        }
+
+        header {
+            height: 58px
+        }
+
+        h1 br {
+            display: none
+        }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+        *,
+        *:before,
+        *:after {
+            animation-duration: .01s !important;
+            animation-iteration-count: 1 !important
+        }
+    }
+</style>
+<header><b>♨ <span>마라</span>말아</b><small>MARA MALA</small></header>
+<main>
+    <div class="booth">
+        <div class="awning"></div>
+        <div class="room">
+            <div class="scene" id="scene"><span class="sign">麻辣湯</span><canvas id="art" width="280" height="204"
+                    aria-label="나무 테이블 위의 마라탕 픽셀 그림"></canvas>
+                <div id="props"></div>
+            </div>
+            <section class="panel" id="panel" aria-live="polite"></section>
+        </div>
+        <div class="strip"><span id="stage"></span><span>100g당 2,000원</span></div>
+    </div>
+    <footer>마라말아 · 테이블 01</footer>
+</main>
+<script src="./game.js"></script>
+
+</html>
