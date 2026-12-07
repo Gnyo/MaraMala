@@ -4,6 +4,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마라말아</title>
 <style>
+    /* 둥근모꼴 (fonts/DungGeunMo.woff, SIL OFL) */
+    @font-face {
+        font-family: "DungGeunMo";
+        src: url("./fonts/DungGeunMo.woff") format("woff");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap
+    }
+
     * {
         box-sizing: border-box
     }
@@ -12,7 +21,7 @@
         margin: 0;
         background: #f9f2dd;
         color: #35291e;
-        font: 17px/1.55 "Atkinson Hyperlegible Next", "Malgun Gothic", sans-serif;
+        font: 17px/1.55 "DungGeunMo", "Malgun Gothic", sans-serif;
         word-break: keep-all
     }
 
@@ -26,16 +35,29 @@
         background: #fff9e9
     }
 
-    header b {
-        font-size: 22px
+    /* 로고: 누르면 첫 화면으로 */
+    .logo {
+        display: block;
+        line-height: 0
     }
 
-    header b span {
-        color: #ac311d
+    .logo img {
+        height: 52px;
+        width: auto
+    }
+
+    .logo:hover img {
+        transform: translateY(-1px)
+    }
+
+    .logo:focus-visible {
+        outline: 3px solid #ac3322;
+        outline-offset: 4px;
+        border-radius: 4px
     }
 
     header small {
-        font: bold 14px monospace;
+        font: bold 14px "DungGeunMo", monospace;
         letter-spacing: .1em
     }
 
@@ -96,7 +118,7 @@
         position: absolute;
         top: 7%;
         left: 7%;
-        font: bold 16px monospace;
+        font: bold 16px "DungGeunMo", monospace;
         letter-spacing: .15em;
         color: #94311c;
         background: #ffefbd;
@@ -121,12 +143,13 @@
         font-size: clamp(38px, 5vw, 70px);
         line-height: 1.12;
         letter-spacing: -.075em;
-        margin: 0 0 20px
+        margin: 0 0 20px;
+        color: #ca591b /* 마라 */
     }
 
     h1 em {
         font-style: normal;
-        color: #ad321d
+        color: #333333 /* 말아 */
     }
 
     h2 {
@@ -160,6 +183,17 @@
 
     .action:active {
         transform: translateY(2px)
+    }
+
+    /* 맵기 선택 버튼 목록 */
+    .choices {
+        display: grid;
+        gap: 10px;
+        max-width: 320px
+    }
+
+    .choices .action {
+        text-align: left
     }
 
     button:disabled {
@@ -268,7 +302,7 @@
         min-width: 20px;
         padding: 0 4px;
         line-height: 18px;
-        font: bold 12px/18px monospace;
+        font: bold 12px/18px "DungGeunMo", monospace;
         text-align: center;
         background: #ac3322;
         color: #fff;
@@ -482,6 +516,10 @@
             height: 58px
         }
 
+        .logo img {
+            height: 38px
+        }
+
         h1 br {
             display: none
         }
@@ -497,7 +535,7 @@
         }
     }
 </style>
-<header><b>♨ <span>마라</span>말아</b><small>MARA MALA</small></header>
+<header><a class="logo" href="index.html" title="첫 화면으로"><img src="./image/MaraMala_Logo.png" alt="마라말아"></a><small>MARA MALA</small></header>
 <main>
     <div class="booth">
         <div class="awning"></div>
@@ -510,8 +548,19 @@
         </div>
         <div class="strip"><span id="stage"></span><span>100g당 2,000원</span></div>
     </div>
-    <footer>마라말아 · 테이블 01</footer>
+    <footer>마라말아</footer>
 </main>
-<script src="./game.js"></script>
+<!-- 순서 중요: 앞 파일의 변수·함수를 뒤 파일이 사용 -->
+<script src="./js/state.js"></script>
+<script src="./js/pixel.js"></script>
+<script src="./js/sprites.js"></script>
+<script src="./js/props.js"></script>
+<script src="./js/bowl.js"></script>
+<script src="./js/scale.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/scenes/start.js"></script>
+<script src="./js/scenes/pick.js"></script>
+<script src="./js/scenes/checkout.js"></script>
+<script src="./js/main.js"></script>
 
 </html>
